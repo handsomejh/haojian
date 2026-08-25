@@ -565,8 +565,9 @@
   function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
   function esc(s){return String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
   function saveDraft(){localStorage.setItem('fitnessDraft',JSON.stringify(draft))}
+  function resetDraftIfNewDay(){const nowKey=dateKey(new Date());if(draft.date!==nowKey){draft={date:nowKey};saveDraft()}}
   function previousWeight(name){let found=null;Object.keys(records).sort().forEach(k=>{const x=(records[k].exercises||[]).find(e=>e.name===name&&e.weight!==''&&e.weight!=null);if(x)found=x.weight});return found??initialWeights[name]??null}
-  function init(){document.getElementById('dateText').textContent=today.toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'});renderWeek();renderTraining();renderCalendar()}
+  function init(){resetDraftIfNewDay();document.getElementById('dateText').textContent=today.toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'});renderWeek();renderTraining();renderCalendar()}
   function renderWeek(){const nav=document.getElementById('weekNav');nav.innerHTML='';for(let d=1;d<=7;d++){let day=d%7,b=document.createElement('button');b.className='day-btn min-w-0 rounded-xl border py-2 text-center '+(day===selectedDay?'active ':'')+(day===today.getDay()?'today':'');b.innerHTML=`<span class="block text-[10px]">${names[day].replace('周','')}</span><span class="mt-1 block text-xs font-black">${day===today.getDay()?'今':'·'}</span>`;b.onclick=()=>{selectedDay=day;renderWeek();renderTraining()};nav.appendChild(b)}}
   function prescriptionText(spec){const parts=spec.split('×').map(s=>s.trim().replaceAll('–','-'));return parts.length===2?`共${parts[0]}组，每组进行${parts[1]}次`:spec}
   function openPreview(name){const guide=exerciseGuides[name]||['保持动作稳定，全程控制重量，并在舒适活动范围内完成。','如出现疼痛请停止动作，并调整重量或动作幅度。',''];document.getElementById('previewTitle').textContent=name;document.getElementById('previewCue').textContent=guide[0];document.getElementById('previewTip').textContent=guide[1];const img=document.getElementById('previewGif'),fallback=document.getElementById('gifFallback');img.classList.remove('hidden');fallback.classList.add('hidden');img.onerror=()=>{img.classList.add('hidden');fallback.classList.remove('hidden');fallback.classList.add('grid')};img.src=guide[2];document.getElementById('previewPage').classList.remove('hidden');document.body.classList.add('overflow-hidden')}
@@ -847,6 +848,7 @@
   function openThemePicker(){document.getElementById('themeModal').classList.remove('hidden');applyTheme(localStorage.getItem('fitnessTheme')||'lava',false)}
   function closeThemePicker(){document.getElementById('themeModal').classList.add('hidden')}
   function enterWorkout(){const layer=document.getElementById('launchLayer');layer.classList.add('exit');document.body.classList.add('app-entered');setTimeout(()=>layer.remove(),650);window.scrollTo(0,0)}
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&dateKey(new Date())!==todayKey)location.reload()});
   applyTheme(localStorage.getItem('fitnessTheme')||'lava',false);init();setupLaunch();
 </script>
 </body>
